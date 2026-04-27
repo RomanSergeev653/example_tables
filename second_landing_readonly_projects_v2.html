@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мини лендинг — Отправка в работу</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#fff;--text:#1f2937;--muted:#6b7280;--line:#e5e7eb;--green:#e8f7ee;--greenText:#166534;--blue:#2563eb;--soft:#eff6ff}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(180deg,#eef4ff 0%,var(--bg) 100%);color:var(--text)}
+    .wrap{max-width:1260px;margin:0 auto;padding:32px 16px 48px}
+    .hero{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border:1px solid rgba(229,231,235,.9);border-radius:24px;padding:28px;box-shadow:0 12px 30px rgba(15,23,42,.08);margin-bottom:20px}
+    .eyebrow{display:inline-block;padding:6px 12px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-size:13px;font-weight:700;margin-bottom:12px}
+    h1{margin:0 0 10px;font-size:34px;line-height:1.15}
+    p{margin:0;color:var(--muted);font-size:16px;line-height:1.6}
+    .toolbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin:18px 0 12px}
+    .search{flex:1;min-width:260px}
+    .search input{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;font-size:15px;outline:none;background:#fff}
+    .search input:focus,select:focus{border-color:#93c5fd;box-shadow:0 0 0 4px rgba(59,130,246,.12);outline:none}
+    .btn{border:none;border-radius:14px;padding:14px 18px;font-weight:700;cursor:pointer;transition:.2s ease;font-size:15px}
+    .btn-primary{background:var(--blue);color:#fff}
+    .btn-ghost{background:#fff;border:1px solid var(--line);color:var(--text)}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 18px rgba(37,99,235,.22)}
+    .table-card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.06)}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:920px}
+    thead th{background:#f8fafc;text-align:left;padding:16px 18px;font-size:13px;letter-spacing:.02em;text-transform:uppercase;color:#475569;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+    tbody td{padding:16px 18px;border-bottom:1px solid var(--line);vertical-align:middle;font-size:15px}
+    tbody tr:hover{background:#fafcff}
+    .readonly{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:#111827;width:100%}
+    .decision-cell{position:relative;padding-right:22px}
+    .decision-cell::before{content:'';position:absolute;inset:12px 10px 12px auto;width:6px;border-radius:999px;background:#cbd5e1;opacity:.85}
+    .decision-cell.choosing::before{background:#2563eb}
+    .decision-cell.participate::before{background:#16a34a}
+    .decision-cell.skip::before{background:#dc2626}
+    .decision-select{width:100%;max-width:220px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:16px;background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);font-size:15px;font-weight:700;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 2px rgba(15,23,42,.04);transition:.2s ease}
+    .decision-select:hover{border-color:#93c5fd;box-shadow:0 0 0 4px rgba(59,130,246,.08),0 8px 18px rgba(15,23,42,.06)}
+    .decision-select option{font-weight:600}
+    .decision-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;margin-top:8px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+    .decision-pill.neutral{background:#eff6ff;color:#2563eb}
+    .decision-pill.participate{background:#e8f7ee;color:#166534}
+    .decision-pill.skip{background:#fdecec;color:#991b1b}
+    .notice{display:none;margin-top:18px;padding:18px 20px;border-radius:18px;background:var(--green);color:var(--greenText);font-weight:700;border:1px solid #bbf7d0}
+    .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .hint{margin-top:12px;color:var(--muted);font-size:14px}
+    @media (max-width: 700px){h1{font-size:28px}.hero{padding:22px}.btn,.search input{width:100%}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <span class="eyebrow">Лендинг для отправки в работу</span>
+      <h1>Проекты, которые уже подходят</h1>
+      <p>В этой версии редактируется только правый столбец. В таблицу попадают только строки со статусом «Подходит», а после выбора решения появляется подтверждение отправки.</p>
+    </section>
+
+    <div class="toolbar">
+      <div class="search">
+        <input id="search" type="text" placeholder="Поиск по проекту или поставщику..." />
+      </div>
+      <div class="controls">
+        <button class="btn btn-ghost" id="resetBtn">Сбросить</button>
+        <button class="btn btn-primary" id="sendBtn">Отправить в работу</button>
+      </div>
+    </div>
+
+    <section class="table-card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:42%">Название проекта</th>
+              <th style="width:38%">Поставщик услуг</th>
+              <th style="width:20%">Решение</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr>
+              <td><input class="readonly project" value="Проект А — клининговые услуги" readonly></td>
+              <td><input class="readonly supplier" value="ООО «Чистый Город»" readonly></td>
+              <td class="decision-cell">
+                <select class="decision-select decision">
+                  <option value="">Выбрать</option>
+                  <option value="Участвуем">Участвуем</option>
+                  <option value="Не участвуем">Не участвуем</option>
+                </select>
+                <div class="decision-pill neutral">Нужно выбрать</div>
+              </td>
+            </tr>
+            <tr>
+              <td><input class="readonly project" value="Проект B — обслуживание офиса" readonly></td>
+              <td><input class="readonly supplier" value="ИП Иванов И.И." readonly></td>
+              <td class="decision-cell">
+                <select class="decision-select decision">
+                  <option value="">Выбрать</option>
+                  <option value="Участвуем">Участвуем</option>
+                  <option value="Не участвуем">Не участвуем</option>
+                </select>
+                <div class="decision-pill neutral">Нужно выбрать</div>
+              </td>
+            </tr>
+            <tr>
+              <td><input class="readonly project" value="Проект C — вывоз и утилизация" readonly></td>
+              <td><input class="readonly supplier" value="АО «ЭкоСервис»" readonly></td>
+              <td class="decision-cell">
+                <select class="decision-select decision">
+                  <option value="">Выбрать</option>
+                  <option value="Участвуем">Участвуем</option>
+                  <option value="Не участвуем">Не участвуем</option>
+                </select>
+                <div class="decision-pill neutral">Нужно выбрать</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div id="notice" class="notice">Спасибо! Отправили проекты в работу!</div>
+    <div class="hint">В таблице показаны только подходящие проекты. Поля названия и поставщика доступны только для просмотра.</div>
+  </div>
+
+  <script>
+    const tbody = document.getElementById('tbody');
+    const search = document.getElementById('search');
+    const resetBtn = document.getElementById('resetBtn');
+    const sendBtn = document.getElementById('sendBtn');
+    const notice = document.getElementById('notice');
+
+    function rowData(row){
+      return {
+        project: row.querySelector('.project').value.trim(),
+        supplier: row.querySelector('.supplier').value.trim(),
+        decision: row.querySelector('.decision').value.trim()
+      };
+    }
+
+    function updateDecisionUI(select){
+      const cell = select.closest('.decision-cell');
+      const pill = cell.querySelector('.decision-pill');
+      cell.classList.remove('choosing','participate','skip');
+      if (select.value === 'Участвуем') {
+        cell.classList.add('participate');
+        pill.className = 'decision-pill participate';
+        pill.textContent = 'Участвуем';
+      } else if (select.value === 'Не участвуем') {
+        cell.classList.add('skip');
+        pill.className = 'decision-pill skip';
+        pill.textContent = 'Не участвуем';
+      } else {
+        cell.classList.add('choosing');
+        pill.className = 'decision-pill neutral';
+        pill.textContent = 'Нужно выбрать';
+      }
+    }
+
+    function applyAutoRule(){
+      const rows = [...tbody.querySelectorAll('tr')];
+      const eligible = rows.filter(row => row.querySelector('.decision').value === 'Участвуем');
+      const allChosen = rows.every(row => row.querySelector('.decision').value !== '');
+      notice.style.display = allChosen && eligible.length > 0 ? 'block' : 'none';
+      if (allChosen && eligible.length > 0) {
+        setTimeout(() => { notice.scrollIntoView({behavior:'smooth', block:'center'}); }, 50);
+      }
+    }
+
+    function filterRows(){
+      const q = search.value.toLowerCase().trim();
+      [...tbody.querySelectorAll('tr')].forEach(row => {
+        const d = rowData(row);
+        const text = `${d.project} ${d.supplier} ${d.decision}`.toLowerCase();
+        row.style.display = text.includes(q) ? '' : 'none';
+      });
+    }
+
+    tbody.querySelectorAll('.decision').forEach(sel => {
+      updateDecisionUI(sel);
+      sel.addEventListener('change', () => { updateDecisionUI(sel); applyAutoRule(); });
+    });
+
+    search.addEventListener('input', filterRows);
+    resetBtn.addEventListener('click', () => {
+      search.value = '';
+      [...tbody.querySelectorAll('tr')].forEach(row => row.style.display = '');
+    });
+
+    sendBtn.addEventListener('click', () => {
+      const rows = [...tbody.querySelectorAll('tr')].map(row => rowData(row));
+      const picked = rows.filter(r => r.decision === 'Участвуем');
+      if (!picked.length) {
+        alert('Выбери хотя бы один проект со статусом «Участвуем»');
+        return;
+      }
+      notice.style.display = 'block';
+      notice.scrollIntoView({behavior:'smooth', block:'center'});
+      console.log({all: rows, picked});
+    });
+  </script>
+</body>
+</html>
